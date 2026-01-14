@@ -1,0 +1,6 @@
+loan_status_queue:
+  every: 10m
+  class: LoanStatusJob
+  args: 
+  description: "Check and update loan statuses every 10 minutes"
+  queue: loan_status_queue

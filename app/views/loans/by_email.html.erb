@@ -1,0 +1,65 @@
+<body style="width: 90%; margin: 0 auto;">
+  <h1>Loans for <%= params[:email] %></h1>
+
+  <% if @loans.any? %>
+    <table border="1" cellpadding="8">
+      <tr>
+        <th>ID</th>
+        <th>Amount</th>
+        <th>Total Amount</th>
+        <th>Admin Status</th>
+        <th>Customer Status</th>
+        <th>Status</th>
+        <th>Created At</th>
+        <th>Actions</th>
+      </tr>
+
+      <% @loans.each do |loan| %>
+        <tr>
+          <td><%= loan.id %></td>
+          <td><%= loan.amount %></td>
+          <td><%= loan.total_amount %></td>
+          <td><%= loan.admin_status %></td>
+          <td><%= loan.customer_status %></td>
+          <td><%= loan.status %></td>
+          <td><%= loan.created_at.strftime("%d %b %Y") %></td>
+          <td>
+            <% if loan.admin_status == "approved" && loan.customer_status != "approved" && loan.customer_status != "rejected" %>
+              <%= button_to "Accept Loan",
+                    customer_accepts_loan_loan_path(loan),
+                    method: :patch,
+                    params: { customer_status: "approved" },
+                    data: { confirm: "Do you want to accept this loan?" } %>
+              <%= button_to "Reject Loan",
+                    customer_rejects_loan_loan_path(loan),
+                    method: :patch,
+                    params: { customer_status: "rejected" },
+                    data: { confirm: "Do you want to reject this loan?" },
+                    form: { style: "display:inline" } %>
+            <% elsif loan.customer_status == "approved" && loan.payment_status == "unpaid" %>
+              Accepted
+              <% if loan.status == "approved" && loan.payment_status != "paid" %>
+                <%= button_to "Pay Loan",
+                      customer_pays_loan_loan_path(loan),
+                      method: :patch,
+                      data: { confirm: "Do you want to pay this loan?" },
+                      form: { style: "display:inline" } %>
+              <% end %>
+            <% elsif loan.customer_status == "rejected" %>
+              Rejected
+            <% elsif loan.payment_status == "paid" && loan.customer_status == "approved" %>
+              Paid
+            <% else %>
+              Awaiting Admin Approval
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </table>
+  <% else %>
+    <p>No loans found.</p>
+  <% end %>
+
+  <br>
+  <%= link_to "Back to Loan Request", new_loan_path %>
+</body>
